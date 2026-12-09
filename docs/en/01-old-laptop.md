@@ -275,4 +275,4 @@ Disks
 - **Measure before you change:** 60 seconds of measuring revealed 3 million cycles a year of wear nobody had noticed.
 - **Old hardware changes jobs, it doesn't retire:** this disk no longer holds anything unique. It receives copies that also live in two other places (chapter 8).
 
-**Next →** Chapter 2 · Closing the doors: key-only SSH, firewall and security updates *(English coming soon; [Spanish version](../es/02-cerrar-las-puertas.md))*.
+**Next →** [Chapter 2 · Closing the doors: key-only SSH, firewall and security updates](02-closing-the-doors.md)

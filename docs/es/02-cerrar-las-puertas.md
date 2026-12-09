@@ -1,6 +1,6 @@
 # Capítulo 2 · Cerrar las puertas
 
-🌐 **Español** · *English coming soon* · [← Índice](../../README.md) · [← Capítulo 1](01-laptop-vieja.md)
+🌐 **Español** · [English](../en/02-closing-the-doors.md) · [← Índice](../../README.md) · [← Capítulo 1](01-laptop-vieja.md)
 
 > **En este capítulo:** la laptop vieja deja de aceptar contraseñas por la red, solo deja entrar a **tu** llave, cierra todos los puertos que no usas y se pone sola los parches de seguridad.
 > **Tiempo:** ~1 hora.

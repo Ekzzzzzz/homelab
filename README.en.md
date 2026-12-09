@@ -65,7 +65,7 @@ flowchart LR
 | # | Chapter | 🇬🇧 | 🇪🇸 |
 |---|---|---|---|
 | 1 | [The old laptop: is it still good for anything?](docs/en/01-old-laptop.md) — disk health, no battery, lid closed | ✅ | ✅ |
-| 2 | Closing the doors: key-only SSH, firewall and security updates | 🔜 | [✅](docs/es/02-cerrar-las-puertas.md) |
+| 2 | [Closing the doors: key-only SSH, firewall and security updates](docs/en/02-closing-the-doors.md) | ✅ | ✅ |
 | 3 | The home's DNS with ad blocking (AdGuard Home) | 🔜 | 🔜 |
 | 4 | Tailscale: your private network, no open ports | 🔜 | 🔜 |
 | 5 | The idle PC → hardened Proxmox (2FA, keys only, firewall) | 🔜 | 🔜 |

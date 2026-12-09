@@ -65,7 +65,7 @@ flowchart LR
 | # | Capítulo | 🇪🇸 | 🇬🇧 |
 |---|---|---|---|
 | 1 | [La laptop vieja: ¿sirve todavía?](docs/es/01-laptop-vieja.md) — salud del disco, sin batería, tapa cerrada | ✅ | ✅ |
-| 2 | [Cerrar las puertas: SSH solo con llave, cortafuegos y actualizaciones de seguridad](docs/es/02-cerrar-las-puertas.md) | ✅ | 🔜 |
+| 2 | [Cerrar las puertas: SSH solo con llave, cortafuegos y actualizaciones de seguridad](docs/es/02-cerrar-las-puertas.md) | ✅ | [✅](docs/en/02-closing-the-doors.md) |
 | 3 | El DNS de la casa con bloqueo de publicidad (AdGuard Home) | 🔜 | 🔜 |
 | 4 | Tailscale: tu red privada, sin abrir puertos | 🔜 | 🔜 |
 | 5 | La PC parada → Proxmox endurecido (2FA, solo llaves, cortafuegos) | 🔜 | 🔜 |

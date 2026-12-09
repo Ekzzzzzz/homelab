@@ -7,7 +7,7 @@
 #
 #   sudo ./doors.sh            # same as --check
 #
-#   Guide: docs/es/02-cerrar-las-puertas.md
+#   Guide: docs/en/02-closing-the-doors.md  ·  Guía: docs/es/02-cerrar-las-puertas.md
 #   License: MIT
 
 set -euo pipefail
