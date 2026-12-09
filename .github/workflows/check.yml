@@ -15,4 +15,4 @@ jobs:
       - name: ShellCheck
         run: shellcheck --version && shellcheck scripts/*.sh tests/*.sh
       - name: Tests (never touch /etc)
-        run: ./tests/test-old-laptop.sh
+        run: ./tests/test-old-laptop.sh && ./tests/test-doors.sh
