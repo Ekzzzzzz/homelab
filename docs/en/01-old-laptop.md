@@ -6,7 +6,8 @@
 > **Time:** ~1 hour, plus the disk's long self-test (1–2 hours, runs on its own).
 > **Risk:** low. Step 1 only reads. Steps 2–4 change one file each, and each one comes with its undo.
 
-<!-- 📷 TODO: real photo of the laptop working with the lid propped (img/01-laptop-lid.jpg) -->
+<p align="center"><img src="../img/01-laptop-tapa.jpg" width="420" alt="The Presario laptop working with its lid propped almost closed, on top of the other PC"></p>
+<p align="center"><sub>The laptop at work, lid propped (why, in step 3).</sub></p>
 
 <details>
 <summary>📖 Words you'll see in this chapter (open me if any sounds strange)</summary>
@@ -38,7 +39,7 @@ And be careful with what you ask of it. This machine will **not** run databases 
   sudo apt install --no-install-recommends smartmontools
   ```
   > 💡 `--no-install-recommends` stops `apt` from pulling "recommended" packages. Without it, another install on this same server dragged in **111 graphical packages** nobody needed.
-- [ ] This repo, **read before you run it**: `git clone` it and open `scripts/old-laptop.sh` in your editor. It's ~270 commented lines. No `curl | bash`.
+- [ ] This repo, **read before you run it**: `git clone` it and open `scripts/old-laptop.sh` in your editor. It's ~300 commented lines. No `curl | bash`.
 
 ---
 
@@ -49,7 +50,7 @@ cd homelab
 sudo ./scripts/old-laptop.sh --check
 ```
 
-Without `--apply`, the script **changes nothing**: it only reads and reports. This is what it found on this laptop on audit day:
+Without `--apply`, the script **changes nothing**: it only reads and reports. This is what it found on this laptop on audit day *(the script didn't exist yet that day: this output was put together from the real values measured by hand; the script's real output, a month later, is at the end of the chapter)*:
 
 ```text
 Machine
@@ -71,8 +72,6 @@ Disks
   •     Head load cycles: 923601 (measure the rate: see the guide, step 4)
   •     APM: 128 (minimum power consumption without standby)
 ```
-
-<!-- ⚠️ Output rebuilt from the real values of the Oct-31 audit. Replace with a real capture of the script run on the laptop. -->
 
 **How to read it:**
 
@@ -96,6 +95,13 @@ Disks
 ## Step 2 · No battery
 
 A dead old lithium battery **is no backup** and, worse, **it can swell**. If the check says `0%` and `Not charging`, shut the laptop down, unplug it and take the battery out.
+
+| | |
+|---|---|
+| <img src="../img/01-hueco-bateria.jpg" alt="The empty battery bay on the bottom of the laptop"> | <img src="../img/01-sin-bateria-encendida.jpg" alt="The laptop with no battery, plugged in, blue power light on"> |
+| The battery bay, empty | No battery, plugged in and running (the blue light) |
+
+<sub>The labels with the serial number are covered on purpose.</sub>
 
 The consequence, to learn by heart: **without a battery, unplugging is a power cut**. In this server's first week there were **4 hard power-offs**. None were failures: someone unplugged it to move it.
 
@@ -214,6 +220,44 @@ Result: pending **0**, reallocated **0**, and the first **complete, error-free**
 
 > ⚠️ There's deliberately no command to copy here: a raw write to the wrong disk or the wrong sector destroys data. If it happens to you, read smartmontools' [bad block HOWTO](https://www.smartmontools.org/wiki/BadBlockHowto) and do your own math twice.
 </details>
+
+---
+
+## 📊 A month later
+
+The same laptop on December 9, this time with the real script:
+
+```text
+old-laptop.sh --check (read-only: nothing is changed)
+
+Machine
+  • Model: Presario CQ42 Notebook PC
+  • CPU: Celeron(R) Dual-Core CPU       T3500  @ 2.10GHz
+  🟡 CPU level: x86-64-v1 only. Check every program/image before installing it (many need v2).
+  ✅ RAM: 1905 MiB
+
+Power
+  🟡 No battery. Unplugging = instant power cut: always 'sudo poweroff' first.
+
+Lid
+  ✅ Closing the lid does nothing (HandleLidSwitch=ignore).
+
+Disks
+  • /dev/sda: spinning disk (HDD)
+  •     PASSED
+  •     Power-on hours: 9227
+  ✅     Bad sectors: none (reallocated, pending and offline-uncorrectable are 0)
+  •     Head load cycles: 980511 (measure the rate: see the guide, step 4)
+  •     APM: 254 (maximum performance)
+```
+
+| Before (Oct 31) | Now (Dec 9) |
+|---|---|
+| 🔴 Dead battery | 🟡 No battery (the warning stays so you don't forget) |
+| 🟡 The lid put it to sleep | ✅ The lid does nothing |
+| 🔴 1 pending sector | ✅ 0 (step 5) |
+| APM 128 | APM 254 (step 4) |
+| 980,511 cycles on Nov 8 | **980,511**: the same number, **666 hours later**. With the old APM it would have been ~230,000 more |
 
 ---
 

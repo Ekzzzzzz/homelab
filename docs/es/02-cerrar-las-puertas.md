@@ -209,6 +209,38 @@ sudo ./scripts/doors.sh
 - [ ] ✅ Parches de seguridad automáticos.
 - [ ] ✅ Ninguna contraseña de Wi-Fi guardada.
 
+Así salió en esta laptop el 9 de diciembre:
+
+```text
+doors.sh --check (read-only: nothing is changed)
+
+SSH
+  ✅ Passwords are not accepted (keys only).
+  ✅ Keyboard-interactive login is off.
+  ✅ root cannot log in over SSH.
+  ✅ Only these users may log in: ekz
+  • ekz has 1 authorized key(s).
+
+Firewall
+  ✅ ufw is active.
+  ✅ Incoming: denied by default.
+
+Listening ports
+  • Listening on all interfaces (the firewall decides who gets in):
+      tcp 22
+      udp 21027
+      tcp 22000
+      udp 22000
+
+Security updates
+  ✅ Automatic security updates are on.
+
+Wi-Fi
+  ✅ No Wi-Fi password in /etc/network/interfaces.
+```
+
+> 💡 **¿Y esos puertos?** El `22` es SSH. El `22000` y el `21027` son de **Syncthing**, que copia archivos entre los equipos de la casa (llega en un capítulo próximo). Que un programa **escuche** no quiere decir que cualquiera entre: con `Incoming: denied by default`, el cortafuegos solo deja pasar lo que tú permitiste.
+
 ## 🧠 Lo que aprendí
 
 - **Siempre deja una puerta de emergencia abierta** antes de cerrar otra: la terminal vieja, el teclado de la laptop.

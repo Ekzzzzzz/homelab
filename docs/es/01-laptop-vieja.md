@@ -6,7 +6,8 @@
 > **Tiempo:** ~1 hora, más la prueba larga del disco (de 1 a 2 horas, que corre sola).
 > **Riesgo:** bajo. El paso 1 solo lee. Los pasos 2 a 4 cambian un archivo cada uno, y cada uno trae su vuelta atrás.
 
-<!-- 📷 PENDIENTE: foto real de la laptop trabajando con la tapa calzada (img/01-laptop-tapa.jpg) -->
+<p align="center"><img src="../img/01-laptop-tapa.jpg" width="420" alt="La laptop Presario trabajando con la tapa calzada casi cerrada, encima de la otra PC"></p>
+<p align="center"><sub>La laptop trabajando, con la tapa calzada (el porqué, en el paso 3).</sub></p>
 
 <details>
 <summary>📖 Palabras que vas a ver en este capítulo (ábreme si alguna te suena rara)</summary>
@@ -38,7 +39,7 @@ Y ojo con lo que se le encarga. Este equipo **no** va a correr bases de datos ni
   sudo apt install --no-install-recommends smartmontools
   ```
   > 💡 `--no-install-recommends` evita que `apt` traiga paquetes "recomendados". Sin esa opción, otra instalación de este mismo servidor metió **111 paquetes gráficos** que no hacían falta.
-- [ ] Este repo, **leído antes de correrlo**: `git clone` y abre `scripts/old-laptop.sh` en tu editor. Son ~270 líneas comentadas. Nada de `curl | bash`.
+- [ ] Este repo, **leído antes de correrlo**: `git clone` y abre `scripts/old-laptop.sh` en tu editor. Son ~300 líneas comentadas. Nada de `curl | bash`.
 
 ---
 
@@ -49,7 +50,7 @@ cd homelab
 sudo ./scripts/old-laptop.sh --check
 ```
 
-Sin `--apply`, el script **no cambia nada**: solo lee y te dice qué encontró. Así salió en esta laptop el día de la auditoría:
+Sin `--apply`, el script **no cambia nada**: solo lee y te dice qué encontró. Así salió en esta laptop el día de la auditoría *(ese día el script todavía no existía: esta salida se armó con los valores reales que se midieron a mano; la salida real del script, un mes después, está al final del capítulo)*:
 
 ```text
 Machine
@@ -71,8 +72,6 @@ Disks
   •     Head load cycles: 923601 (measure the rate: see the guide, step 4)
   •     APM: 128 (minimum power consumption without standby)
 ```
-
-<!-- ⚠️ Salida reconstruida con los valores reales del 31-oct (la Fase 0). Reemplazar por la captura real del script corrido en la laptop. -->
 
 **Cómo leerlo:**
 
@@ -96,6 +95,13 @@ Disks
 ## Paso 2 · Sin batería
 
 Una batería de litio vieja y muerta **no sirve de respaldo** y, peor, **se puede hinchar**. Si el chequeo dice `0%` y `Not charging`, apaga la laptop, desconéctala y saca la batería.
+
+| | |
+|---|---|
+| <img src="../img/01-hueco-bateria.jpg" alt="El hueco vacío de la batería en la base de la laptop"> | <img src="../img/01-sin-bateria-encendida.jpg" alt="La laptop sin batería, enchufada y con la luz azul de encendido"> |
+| El hueco de la batería, vacío | Sin batería, enchufada y encendida (la luz azul) |
+
+<sub>Las etiquetas con el número de serie están tapadas a propósito.</sub>
 
 La consecuencia, que hay que aprender de memoria: **sin batería, desenchufar es cortarle la luz**. En la primera semana de este servidor hubo **4 apagados en seco**. No fueron fallas: lo desenchufaban para moverlo.
 
@@ -214,6 +220,44 @@ Resultado: pendientes **0**, reasignados **0**, y la primera prueba larga **comp
 
 > ⚠️ No hay comando para copiar aquí a propósito: una escritura cruda en el disco equivocado o en el sector equivocado borra datos. Si te pasa, lee la [guía de sectores malos de smartmontools](https://www.smartmontools.org/wiki/BadBlockHowto) y haz tus propias cuentas dos veces.
 </details>
+
+---
+
+## 📊 Un mes después
+
+La misma laptop, el 9 de diciembre, ahora sí con el script de verdad:
+
+```text
+old-laptop.sh --check (read-only: nothing is changed)
+
+Machine
+  • Model: Presario CQ42 Notebook PC
+  • CPU: Celeron(R) Dual-Core CPU       T3500  @ 2.10GHz
+  🟡 CPU level: x86-64-v1 only. Check every program/image before installing it (many need v2).
+  ✅ RAM: 1905 MiB
+
+Power
+  🟡 No battery. Unplugging = instant power cut: always 'sudo poweroff' first.
+
+Lid
+  ✅ Closing the lid does nothing (HandleLidSwitch=ignore).
+
+Disks
+  • /dev/sda: spinning disk (HDD)
+  •     PASSED
+  •     Power-on hours: 9227
+  ✅     Bad sectors: none (reallocated, pending and offline-uncorrectable are 0)
+  •     Head load cycles: 980511 (measure the rate: see the guide, step 4)
+  •     APM: 254 (maximum performance)
+```
+
+| Antes (31-oct) | Ahora (9-dic) |
+|---|---|
+| 🔴 Batería muerta | 🟡 Sin batería (el aviso queda para que no se olvide) |
+| 🟡 La tapa la dormía | ✅ La tapa no hace nada |
+| 🔴 1 sector pendiente | ✅ 0 (paso 5) |
+| APM 128 | APM 254 (paso 4) |
+| 980 511 ciclos el 8-nov | **980 511**: el mismo número, **666 horas después**. Con el APM viejo habrían sido ~230 000 más |
 
 ---
 
