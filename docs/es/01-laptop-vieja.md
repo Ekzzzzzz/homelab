@@ -1,12 +1,27 @@
 # Capítulo 1 · La laptop vieja: ¿sirve todavía?
 
-🌐 **Español** · [English](../en/01-old-laptop.md) · [← Índice](../../README.es.md)
+🌐 **Español** · [English](../en/01-old-laptop.md) · [← Índice](../../README.md)
 
 > **En este capítulo:** una laptop de 2010 (Celeron de 2 núcleos, 2 GB de RAM, disco mecánico de 320 GB y **sin batería**) pasa de estar olvidada en un cajón a ser un servidor que trabaja 24/7 con la tapa cerrada.
 > **Tiempo:** ~1 hora, más la prueba larga del disco (de 1 a 2 horas, que corre sola).
 > **Riesgo:** bajo. El paso 1 solo lee. Los pasos 2 a 4 cambian un archivo cada uno, y cada uno trae su vuelta atrás.
 
 <!-- 📷 PENDIENTE: foto real de la laptop trabajando con la tapa calzada (img/01-laptop-tapa.jpg) -->
+
+<details>
+<summary>📖 Palabras que vas a ver en este capítulo (ábreme si alguna te suena rara)</summary>
+
+| Palabra | Qué es, en simple |
+|---|---|
+| **Servidor** | Una computadora que trabaja para otras, todo el día, sin que nadie la esté usando |
+| **SSH** | Manejar la laptop desde otra computadora, escribiendo comandos, como un control remoto |
+| **SMART** | El "historial médico" que cada disco guarda de sí mismo: horas de uso, errores, temperatura |
+| **Sector** | El pedacito más chico del disco donde se guardan datos. Un sector "pendiente" es uno que no se pudo leer |
+| **Cabezal** | La aguja que lee el disco, como la de un tocadiscos. Cuando el disco descansa, la "estaciona" |
+| **APM** | El ahorro de energía del disco: cuánto debe descansar |
+| **`sudo`** | "Hazlo como administrador". Te pide tu contraseña |
+
+</details>
 
 ## 🤔 Por qué
 
@@ -68,7 +83,10 @@ Disks
 | `Closing the lid may suspend` | Si cierras la tapa, el servidor se duerme | Paso 3 |
 | `PASSED` | El disco dice que está bien… pero es su propia opinión | Mira las dos líneas siguientes |
 | `pending=1` | Un sector que el disco no pudo leer y que espera reemplazo | **Nunca** guardes aquí la única copia de nada. Paso 5 (opcional) |
+| `Power-on hours: 8396` | Horas que estuvo **encendido** en toda su vida | Compáralo con su edad (mira abajo) |
 | `Head load cycles: 923601` | Veces que el cabezal se "estacionó". Es un desgaste mecánico | Paso 4 |
+
+> 💡 **Viejo no es lo mismo que gastado.** Este disco tenía **16 años**, pero solo **8396 horas encendido**: unos **350 días** en toda su vida. Pasó la mayor parte del tiempo guardado. Por eso vale la pena medir: la edad asusta, pero lo que dice si un disco aguanta son las horas, los sectores malos y los ciclos del cabezal.
 
 ✅ **Comprobar:** el chequeo termina sin errores y sabes cuáles de las líneas tienes en 🟡 o 🔴.
 ↩️ **Deshacer:** nada que deshacer: solo leyó.
@@ -88,7 +106,7 @@ sudo poweroff     # SIEMPRE antes de desenchufarla
 ✅ **Comprobar:** después de un reinicio, `last -x reboot shutdown | head` muestra un `shutdown` antes de cada `reboot`. Si aparece `crash`, se apagó en seco.
 ↩️ **Deshacer:** volver a poner la batería (si no está hinchada).
 
-> 🔋 **Lo que falta:** un apagón sigue siendo un apagado en seco. El arreglo de verdad es un UPS con NUT, que avisa al servidor para que se apague solo. Está en [Lo que me falta](../../README.es.md#-lo-que-me-falta).
+> 🔋 **Lo que falta:** un apagón sigue siendo un apagado en seco. El arreglo de verdad es un UPS con NUT, que avisa al servidor para que se apague solo. Está en [Lo que me falta](../../README.md#-lo-que-me-falta).
 
 ---
 
@@ -134,12 +152,10 @@ Con la tapa calzada, este disco trabaja entre 44 y 46 °C.
 
 Los discos de laptop **estacionan el cabezal** cuando quedan quietos unos segundos, para ahorrar batería. En una laptop que viaja tiene sentido. En un servidor que escribe un registro cada pocos segundos, el cabezal entra y sale **sin parar**.
 
-**Mídelo antes de cambiar nada** (60 segundos, solo lectura):
+**Mídelo antes de cambiar nada** (tarda 60 segundos y solo lee):
 
 ```bash
-D=/dev/sda
-a=$(sudo smartctl -A $D | awk '$1==193 {print $10}'); sleep 60
-b=$(sudo smartctl -A $D | awk '$1==193 {print $10}'); echo "ciclos en 60 s: $((b - a))"
+sudo ./scripts/old-laptop.sh --measure /dev/sda
 ```
 
 En este disco salieron **6 ciclos en 60 s**: unos **8300 por día**, casi **3 millones al año**. Ya llevaba **980 000**. (Los fabricantes suelen hablar de cientos de miles en toda la vida del disco.)
@@ -155,7 +171,7 @@ sudo ./scripts/old-laptop.sh --apply apm /dev/disk/by-id/ata-TU_DISCO
 
 ✅ **Comprobar:**
 - `sudo smartctl -g apm /dev/sda` → debe decir `254`;
-- vuelve a medir: **0 ciclos en 60 s**. Aquí, en las 16 horas siguientes, el contador no se movió (980 511), cuando con 128 habría sumado ~5500;
+- vuelve a medir con `--measure`: **0 ciclos en 60 s**. Aquí, en las 16 horas siguientes, el contador no se movió (980 511), cuando con 128 habría sumado ~5500;
 - después del próximo reinicio, el APM sigue en `254`.
 
 ↩️ **Deshacer:**
@@ -215,4 +231,4 @@ Resultado: pendientes **0**, reasignados **0**, y la primera prueba larga **comp
 - **Medir antes de cambiar:** 60 segundos de medición mostraron un desgaste de 3 millones de ciclos al año que nadie había notado.
 - **El equipo viejo cambia de rol, no se jubila:** este disco ya no guarda nada único. Recibe copias que también viven en otros dos lugares (capítulo 8).
 
-**Siguiente →** Capítulo 2 · El guardián de la casa: SSH solo con llave, cortafuegos y DNS con bloqueo de publicidad *(próximamente)*.
+**Siguiente →** [Capítulo 2 · Cerrar las puertas: SSH solo con llave, cortafuegos y actualizaciones](02-cerrar-las-puertas.md)

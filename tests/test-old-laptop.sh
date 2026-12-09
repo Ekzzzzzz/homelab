@@ -50,7 +50,19 @@ echo y | ROOT="$tmp" "$script" --apply apm /dev/disk/by-id/ata-TEST_DISK >/dev/n
 grep -q 'apm,254 /dev/disk/by-id/ata-TEST_DISK$' "$tmp/etc/systemd/system/disk-apm.service" 2>/dev/null \
   && pass "apm unit uses the by-id name" || fail "apm unit uses the by-id name"
 
-# 8. Unknown options fail.
+# 8. --measure counts cycles with a fake smartctl (never touches a real disk).
+fake="$tmp/fakebin"; mkdir -p "$fake"
+cat > "$fake/smartctl" <<'FAKE'
+#!/usr/bin/env bash
+f="${TMPDIR:-/tmp}/fake-smart-count"; n=$(cat "$f" 2>/dev/null || echo 1000); echo $((n + 6)) > "$f"
+echo "193 Load_Cycle_Count 0x0032 001 001 000 Old_age Always - $n"
+FAKE
+chmod +x "$fake/smartctl"
+out="$(TMPDIR="$tmp" PATH="$fake:$PATH" MEASURE_SECONDS=0 "$script" --measure /dev/fake 2>&1)"; rc=$?
+(( rc == 0 )) && grep -q 'cycles in 0 s: 6' <<<"$out" && grep -q 'per day' <<<"$out" && pass "--measure counts the difference" || fail "--measure counts the difference"
+if "$script" --measure >/dev/null 2>&1; then fail "--measure needs a disk"; else pass "--measure needs a disk"; fi
+
+# 9. Unknown options fail.
 if "$script" --nope >/dev/null 2>&1; then fail "unknown option fails"; else pass "unknown option fails"; fi
 
 echo

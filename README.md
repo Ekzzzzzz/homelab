@@ -1,101 +1,107 @@
 <div align="center">
 
-# 🏠 homelab · old hardware, serious security
+# 🏠 homelab · equipo viejo, seguridad a tope
 
-**A 2010 laptop with no battery and a PC that sat unused for 2 years, turned into a genuinely secure server, without buying anything.**
-A step-by-step guide: every chapter has the why, the commands, how to check it worked and how to undo it.
+**Una laptop de 2010 sin batería y una PC que estuvo 2 años parada, convertidas en un servidor seguro de verdad, sin comprar nada.**
+Guía paso a paso: cada capítulo trae el porqué, los comandos, cómo comprobar que quedó bien y cómo deshacerlo.
 
-🌐 **English** · [Español](README.es.md)
+🌐 **Español** · [English](README.en.md)
 
 [![check](https://github.com/Ekzzzzzz/homelab/actions/workflows/check.yml/badge.svg)](https://github.com/Ekzzzzzz/homelab/actions/workflows/check.yml)
 ![Debian](https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white)
 ![Proxmox VE](https://img.shields.io/badge/Proxmox_VE-9-E57000?logo=proxmox&logoColor=white)
-![Tailscale](https://img.shields.io/badge/Tailscale-tag_ACLs-242424?logo=tailscale&logoColor=white)
+![Tailscale](https://img.shields.io/badge/Tailscale-ACL_por_etiquetas-242424?logo=tailscale&logoColor=white)
 ![Scripts: MIT](https://img.shields.io/badge/scripts-MIT-blue)
-![Text: CC BY 4.0](https://img.shields.io/badge/text-CC_BY_4.0-lightgrey)
+![Texto: CC BY 4.0](https://img.shields.io/badge/texto-CC_BY_4.0-lightgrey)
 
 </div>
 
-<!-- 📷 TODO: photo of both machines (img/cover.jpg), nothing personal in the background -->
+<!-- 📷 PENDIENTE: foto de los dos equipos (img/portada.jpg), sin nada personal al fondo -->
 
-## 🤔 Who is this for?
+## 🤔 ¿Para quién es?
 
-Anyone with **an old laptop in a drawer** or **a PC they no longer use** who wants a home server that is **actually secure**: no ports open to the internet, encrypted backups, and alerts on your phone when something breaks.
+Para quien tiene **una laptop vieja en un cajón** o **una PC que ya no usa** y quiere un servidor en casa que sea **seguro de verdad**: sin puertos abiertos a internet, con respaldos cifrados y con avisos al celular cuando algo falla.
 
-You don't need to know much: I started with basic bash. Every chapter explains the **why**, with an analogy, before each command.
+**Un equipo viejo no es un equipo gastado:** el disco de esta laptop tenía 16 años, pero apenas 350 días encendido. Aquí aprendes a medirlo y a darle un trabajo a su medida.
 
-## 🖥️ The hardware
+No hace falta saber mucho: yo empecé con bash básico. Cada capítulo explica el **porqué** con una analogía antes de cada comando.
 
-| | Old laptop | Idle PC |
+## 🖥️ Los equipos
+
+| | Laptop vieja | PC que estaba parada |
 |---|---|---|
-| **Machine** | HP Compaq Presario CQ42 (2010) | Gaming PC unused for 2 years |
-| **CPU / RAM** | Celeron T3500, 2 cores · 2 GB | Core i5-12400F, 6 cores · 16 GB |
-| **Disk** | 320 GB HDD with **980,000** head load cycles | 1 TB NVMe SSD |
-| **Quirk** | **No battery** (it was dead), lid closed | No monitor or keyboard: managed over the network |
-| **Its job** | Ad-blocking DNS, receiving backups, watching | Proxmox: isolated virtual machines |
+| **Equipo** | HP Compaq Presario CQ42 (2010) | PC de juegos sin usar desde hacía 2 años |
+| **CPU / RAM** | Celeron T3500, 2 núcleos · 2 GB | Core i5-12400F, 6 núcleos · 16 GB |
+| **Disco** | HDD de 320 GB con **980 000 ciclos** de cabezal | SSD NVMe de 1 TB |
+| **Detalle** | **Sin batería** (estaba muerta), tapa cerrada | Sin monitor ni teclado: se maneja por la red |
+| **Su trabajo** | DNS con bloqueo de publicidad, recibir respaldos, vigilar | Proxmox: máquinas virtuales aisladas |
 
-## 🗺️ How it fits together
+## 🗺️ Cómo queda
 
 ```mermaid
 flowchart LR
   subgraph Internet
-    HOOK[Webhook callers]
+    HOOK[Quien llama al webhook]
     HC[healthchecks.io]
-    NTFY[Phone alerts]
+    NTFY[Avisos al celular]
   end
-  subgraph Tailnet[Tailscale private network · tag-based ACLs]
-    subgraph PVE[Idle PC → Proxmox VE]
-      PROD[Production VM<br/>n8n + PostgreSQL]
-      LAB[Lab VM<br/>test data]
+  subgraph Tailnet[Red privada Tailscale · ACL por etiquetas]
+    subgraph PVE[PC parada → Proxmox VE]
+      PROD[VM producción<br/>n8n + PostgreSQL]
+      LAB[VM laboratorio<br/>datos de prueba]
     end
-    OLD[Old laptop<br/>Debian · DNS · backups]
-    WS[My laptop<br/>Fedora]
+    OLD[Laptop vieja<br/>Debian · DNS · respaldos]
+    WS[Mi laptop<br/>Fedora]
   end
-  HOOK -- "/webhook only" --> PROD
-  OLD -- "pulls the encrypted backup · read-only" --> PROD
-  OLD -- "copy" --> WS
-  PROD & OLD & WS -- "heartbeat every 5 min" --> HC
-  PVE & OLD -- "disk · backups · space" --> NTFY
+  HOOK -- "solo /webhook" --> PROD
+  OLD -- "jala el respaldo cifrado · solo lectura" --> PROD
+  OLD -- "copia" --> WS
+  PROD & OLD & WS -- "latido cada 5 min" --> HC
+  PVE & OLD -- "disco · respaldos · espacio" --> NTFY
 ```
 
-## 📚 Chapters
+## 📚 Los capítulos
 
-| # | Chapter | 🇬🇧 | 🇪🇸 |
+| # | Capítulo | 🇪🇸 | 🇬🇧 |
 |---|---|---|---|
-| 1 | [The old laptop: is it still good for anything?](docs/en/01-old-laptop.md) — disk health, no battery, lid closed | ✅ | ✅ |
-| 2 | The home's guardian: key-only SSH, firewall, ad-blocking DNS | 🔜 | 🔜 |
-| 3 | Tailscale: your private network, no open ports | 🔜 | 🔜 |
-| 4 | The idle PC → hardened Proxmox (2FA, keys only, firewall) | 🔜 | 🔜 |
-| 5 | Isolated virtual machines, and the proof they can't see each other | 🔜 | 🔜 |
-| 6 | Docker without ports opening behind your back | 🔜 | 🔜 |
-| 7 | n8n + PostgreSQL, exposing **only** the webhook | 🔜 | 🔜 |
-| 8 | Encrypted backups in 3 places, with a tested restore | 🔜 | 🔜 |
-| 9 | Phone alerts and a dead man's switch | 🔜 | 🔜 |
-| 10 | The version rule: nothing fresh off the press | 🔜 | 🔜 |
+| 1 | [La laptop vieja: ¿sirve todavía?](docs/es/01-laptop-vieja.md) — salud del disco, sin batería, tapa cerrada | ✅ | ✅ |
+| 2 | [Cerrar las puertas: SSH solo con llave, cortafuegos y actualizaciones de seguridad](docs/es/02-cerrar-las-puertas.md) | ✅ | 🔜 |
+| 3 | El DNS de la casa con bloqueo de publicidad (AdGuard Home) | 🔜 | 🔜 |
+| 4 | Tailscale: tu red privada, sin abrir puertos | 🔜 | 🔜 |
+| 5 | La PC parada → Proxmox endurecido (2FA, solo llaves, cortafuegos) | 🔜 | 🔜 |
+| 6 | Máquinas virtuales aisladas, y la prueba de que no se ven | 🔜 | 🔜 |
+| 7 | Docker sin puertos abiertos por la espalda | 🔜 | 🔜 |
+| 8 | n8n + PostgreSQL, y exponer **solo** el webhook | 🔜 | 🔜 |
+| 9 | Respaldos cifrados en 3 lugares, con la restauración probada | 🔜 | 🔜 |
+| 10 | Avisos al celular y el "interruptor de hombre muerto" | 🔜 | 🔜 |
+| 11 | La regla de las versiones: nada recién salido | 🔜 | 🔜 |
 
-Every chapter follows the same mould: **🤔 why** · **🧰 what you need** · the steps · **✅ check** · **↩️ undo** · **🧠 what I learned**.
+Cada capítulo tiene el mismo molde: **🤔 por qué** · **🧰 lo que necesitas** · los pasos · **✅ comprobar** · **↩️ deshacer** · **🧠 lo que aprendí**.
 
-## 🛡️ Safe to install
+## 🛡️ Seguro de instalar
 
-- **No `curl | bash`.** Clone the repo, read the script, then run it.
-- **Scripts are read-only by default.** To change anything you ask for it with `--apply`: the script shows the file it will write, asks, keeps a `.bak` of the old one and tells you how to undo it.
-- **Tested on every change:** [ShellCheck](https://www.shellcheck.net/) and tests that never touch the real `/etc`, on GitHub Actions (badge above).
-- **No personal data:** before every `push`, a scanner looks for IPs, MACs, emails, phone numbers, tokens and keys. It must find 0.
+- **Nada de `curl | bash`.** Clonas el repo, lees el script y recién lo corres.
+- **Los scripts solo leen por defecto.** Para cambiar algo hay que pedirlo con `--apply`: el script te muestra el archivo que va a escribir, te pregunta, guarda un `.bak` del anterior y te dice cómo deshacerlo.
+- **Probados en cada cambio:** [ShellCheck](https://www.shellcheck.net/) y pruebas que nunca tocan el `/etc` real, en GitHub Actions (la insignia de arriba).
+- **Sin datos personales:** antes de cada `push`, un escáner busca IPs, MACs, correos, teléfonos, tokens y llaves. Tiene que dar 0.
 
-## 🚧 What's still missing
+## 🚧 Lo que me falta
 
-This is a real homelab, and these aren't done yet:
+Es un homelab real, y esto todavía no está:
 
-- [ ] **A UPS with NUT**: without a battery, a blackout still cuts the laptop's power.
-- [ ] **Full-VM backups** (`vzdump`): today the application is backed up, not the machine.
-- [ ] **Everything as code with Ansible**: today it's configured by hand, following this guide.
+- [ ] **UPS con NUT**: sin batería, un apagón sigue apagando la laptop en seco.
+- [ ] **Respaldos de las VMs enteras** (`vzdump`): hoy se respalda la aplicación, no la máquina.
+- [ ] **Todo como código con Ansible**: hoy se configura a mano, siguiendo esta guía.
 
-Each item that gets done becomes a chapter.
+Cada pendiente que se cierre se vuelve un capítulo.
 
-## 📄 License
+## 📄 Licencia
 
-Scripts: [MIT](LICENSE). Text and images: [CC BY 4.0](docs/LICENSE) — share and adapt them with credit.
+Úsalo, cópialo y cámbialo, también para tu trabajo. Solo te pido una cosa: **que digas de dónde salió**.
+
+- **Los scripts:** licencia [MIT](LICENSE), la más usada en código abierto. Puedes usarlos donde quieras, siempre que dejes el aviso de autor. No vienen con garantía: léelos antes de correrlos.
+- **El texto y las imágenes:** licencia [CC BY 4.0](docs/LICENSE). Puedes compartirlos y adaptarlos (por ejemplo, traducirlos o usarlos en una clase) citando la fuente.
 
 ---
 
-<sub>Built by [@Ekzzzzzz](https://github.com/Ekzzzzzz). My full lab notebook is private because it holds real addresses; this is the reviewed, sanitized version.</sub>
+<sub>Hecho por [@Ekzzzzzz](https://github.com/Ekzzzzzz). Mi bitácora completa es privada porque tiene direcciones reales; esto es la versión revisada y limpia.</sub>

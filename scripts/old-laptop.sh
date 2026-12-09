@@ -5,6 +5,8 @@
 #
 #   ./old-laptop.sh                      # same as --check: read-only report
 #   sudo ./old-laptop.sh --check         # with sudo it can also read the disk's SMART data
+#   sudo ./old-laptop.sh --measure /dev/sda
+#                                        # count disk head parks in 60 s (read-only)
 #   sudo ./old-laptop.sh --apply lid     # keep running with the lid closed
 #   sudo ./old-laptop.sh --apply apm /dev/disk/by-id/ata-XXXX
 #                                        # stop the disk head from parking every few seconds
@@ -28,7 +30,7 @@ info() { printf '  \342\200\242 %s\n' "$*"; }      # •
 title(){ printf '\n%s\n' "$*"; }
 
 usage() {
-  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 # ---------------------------------------------------------------- check ---
@@ -255,10 +257,41 @@ WantedBy=multi-user.target"
   echo "          && sudo smartctl -s apm,128 $disk"
 }
 
+# -------------------------------------------------------------- measure ---
+
+# Counts how many times the disk head parks in 60 seconds (read-only).
+do_measure() {
+  local disk="${1:-}" secs="${MEASURE_SECONDS:-60}" a b
+  if [[ -z "$disk" ]]; then
+    echo "  Usage: sudo $0 --measure /dev/sda" >&2
+    exit 1
+  fi
+  if ! command -v smartctl >/dev/null; then
+    echo "  smartctl not installed: sudo apt install --no-install-recommends smartmontools" >&2
+    exit 1
+  fi
+  a="$(attr 193 "$(smartctl -A "$disk" 2>/dev/null || true)")"
+  if [[ -z "$a" ]]; then
+    echo "  $disk does not report head load cycles (attribute 193). Nothing to measure." >&2
+    exit 1
+  fi
+  echo "  Measuring $disk for $secs s (read-only)..."
+  sleep "$secs"
+  b="$(attr 193 "$(smartctl -A "$disk" 2>/dev/null || true)")"
+  local n=$(( b - a ))
+  echo "  Head load cycles in $secs s: $n"
+  if (( n > 0 )); then
+    warn "About $(( n * 86400 / (secs > 0 ? secs : 1) )) per day. Consider: sudo $0 --apply apm /dev/disk/by-id/..."
+  else
+    ok "The head is not parking. Nothing to fix."
+  fi
+}
+
 # ----------------------------------------------------------------- main ---
 
 case "${1:---check}" in
   --check)  do_check ;;
+  --measure) do_measure "${2:-}" ;;
   --apply)
     case "${2:-}" in
       lid) apply_lid ;;

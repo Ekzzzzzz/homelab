@@ -1,12 +1,27 @@
 # Chapter 1 · The old laptop: is it still good for anything?
 
-🌐 [Español](../es/01-laptop-vieja.md) · **English** · [← Contents](../../README.md)
+🌐 [Español](../es/01-laptop-vieja.md) · **English** · [← Contents](../../README.en.md)
 
 > **In this chapter:** a 2010 laptop (2-core Celeron, 2 GB of RAM, a 320 GB spinning disk and **no battery**) goes from a forgotten drawer to a server that works 24/7 with the lid closed.
 > **Time:** ~1 hour, plus the disk's long self-test (1–2 hours, runs on its own).
 > **Risk:** low. Step 1 only reads. Steps 2–4 change one file each, and each one comes with its undo.
 
 <!-- 📷 TODO: real photo of the laptop working with the lid propped (img/01-laptop-lid.jpg) -->
+
+<details>
+<summary>📖 Words you'll see in this chapter (open me if any sounds strange)</summary>
+
+| Word | What it is, simply |
+|---|---|
+| **Server** | A computer that works for other computers, all day, with nobody sitting at it |
+| **SSH** | Driving the laptop from another computer by typing commands, like a remote control |
+| **SMART** | The "medical record" every disk keeps about itself: hours of use, errors, temperature |
+| **Sector** | The smallest piece of the disk where data is stored. A "pending" sector is one that couldn't be read |
+| **Head** | The needle that reads the disk, like a record player's. When the disk rests, it "parks" it |
+| **APM** | The disk's power saving: how much it should rest |
+| **`sudo`** | "Do it as administrator". It asks for your password |
+
+</details>
 
 ## 🤔 Why
 
@@ -68,7 +83,10 @@ Disks
 | `Closing the lid may suspend` | Close the lid and the server goes to sleep | Step 3 |
 | `PASSED` | The disk says it's fine… but that's its own opinion | Look at the next two lines |
 | `pending=1` | A sector the disk couldn't read, waiting to be replaced | **Never** keep the only copy of anything here. Step 5 (optional) |
+| `Power-on hours: 8396` | Hours it has been **switched on** in its whole life | Compare it with its age (see below) |
 | `Head load cycles: 923601` | Times the head has "parked". It's mechanical wear | Step 4 |
+
+> 💡 **Old is not the same as worn out.** This disk was **16 years old**, but had only **8,396 hours powered on**: about **350 days** in its whole life. It spent most of its time in a drawer. That's why measuring matters: age is scary, but what tells you whether a disk will last is its hours, its bad sectors and its head cycles.
 
 ✅ **Check:** the check-up finishes without errors and you know which lines are 🟡 or 🔴.
 ↩️ **Undo:** nothing to undo: it only read.
@@ -88,7 +106,7 @@ sudo poweroff     # ALWAYS before unplugging it
 ✅ **Check:** after a reboot, `last -x reboot shutdown | head` shows a `shutdown` before each `reboot`. If you see `crash`, it lost power.
 ↩️ **Undo:** put the battery back (if it isn't swollen).
 
-> 🔋 **Still missing:** a blackout is still a hard power-off. The real fix is a UPS with NUT, which tells the server to shut down cleanly. It's under [What's still missing](../../README.md#-whats-still-missing).
+> 🔋 **Still missing:** a blackout is still a hard power-off. The real fix is a UPS with NUT, which tells the server to shut down cleanly. It's under [What's still missing](../../README.en.md#-whats-still-missing).
 
 ---
 
@@ -134,12 +152,10 @@ With the lid propped, this disk runs at 44–46 °C.
 
 Laptop disks **park their head** when idle for a few seconds, to save battery. On a laptop on the move, that makes sense. On a server that writes a log line every few seconds, the head goes in and out **non-stop**.
 
-**Measure before changing anything** (60 seconds, read-only):
+**Measure before changing anything** (takes 60 seconds and only reads):
 
 ```bash
-D=/dev/sda
-a=$(sudo smartctl -A $D | awk '$1==193 {print $10}'); sleep 60
-b=$(sudo smartctl -A $D | awk '$1==193 {print $10}'); echo "cycles in 60 s: $((b - a))"
+sudo ./scripts/old-laptop.sh --measure /dev/sda
 ```
 
 This disk did **6 cycles in 60 s**: about **8,300 a day**, almost **3 million a year**. It was already at **980,000**. (Vendors usually talk about a few hundred thousand over the disk's whole life.)
@@ -155,7 +171,7 @@ sudo ./scripts/old-laptop.sh --apply apm /dev/disk/by-id/ata-YOUR_DISK
 
 ✅ **Check:**
 - `sudo smartctl -g apm /dev/sda` → should say `254`;
-- measure again: **0 cycles in 60 s**. Here, over the next 16 hours the counter didn't move (980,511), where APM 128 would have added ~5,500;
+- measure again with `--measure`: **0 cycles in 60 s**. Here, over the next 16 hours the counter didn't move (980,511), where APM 128 would have added ~5,500;
 - after the next reboot, APM is still `254`.
 
 ↩️ **Undo:**
@@ -215,4 +231,4 @@ Result: pending **0**, reallocated **0**, and the first **complete, error-free**
 - **Measure before you change:** 60 seconds of measuring revealed 3 million cycles a year of wear nobody had noticed.
 - **Old hardware changes jobs, it doesn't retire:** this disk no longer holds anything unique. It receives copies that also live in two other places (chapter 8).
 
-**Next →** Chapter 2 · The home's guardian: key-only SSH, firewall and ad-blocking DNS *(coming soon)*.
+**Next →** Chapter 2 · Closing the doors: key-only SSH, firewall and security updates *(English coming soon; [Spanish version](../es/02-cerrar-las-puertas.md))*.
