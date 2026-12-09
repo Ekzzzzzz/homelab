@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Tests for scripts/doors.sh. File checks read from a temporary ROOT.
 set -uo pipefail
+# pass() and fail() always return 0, so "test && pass || fail" is a safe if/else here.
+# shellcheck disable=SC2015
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 script="$here/scripts/doors.sh"

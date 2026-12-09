@@ -185,7 +185,7 @@ write_file() {
   fi
   echo "  Will write $target:"
   echo "  ----"
-  sed 's/^/  | /' <<<"$content"
+  printf '  | %s\n' "${content//$'\n'/$'\n'  | }"
   echo "  ----"
   [[ -e "$target" ]] && echo "  It exists: the old one will be kept as $target.bak-$TODAY"
   confirm || { echo "  Cancelled. Nothing changed."; return 1; }

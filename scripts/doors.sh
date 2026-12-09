@@ -37,19 +37,31 @@ check_ssh() {
   fi
   local cfg
   cfg="$("$sshd_bin" -T 2>/dev/null || true)"
-  [[ "$(awk '$1=="passwordauthentication" {print $2}' <<<"$cfg")" == "no" ]] \
-    && ok "Passwords are not accepted (keys only)." \
-    || bad "Passwords are still accepted. See step 3."
-  [[ "$(awk '$1=="kbdinteractiveauthentication" {print $2}' <<<"$cfg")" == "no" ]] \
-    && ok "Keyboard-interactive login is off." \
-    || warn "Keyboard-interactive login is on (another way to type a password)."
-  [[ "$(awk '$1=="permitrootlogin" {print $2}' <<<"$cfg")" == "no" ]] \
-    && ok "root cannot log in over SSH." \
-    || bad "root may log in over SSH. See step 3."
+  # sshd -T prints the settings the server really uses, after reading every file.
+  setting() { awk -v k="$1" '$1==k {$1=""; sub(/^ /, ""); print; exit}' <<<"$cfg"; }
+
+  if [[ "$(setting passwordauthentication)" == "no" ]]; then
+    ok "Passwords are not accepted (keys only)."
+  else
+    bad "Passwords are still accepted. See step 3."
+  fi
+  if [[ "$(setting kbdinteractiveauthentication)" == "no" ]]; then
+    ok "Keyboard-interactive login is off."
+  else
+    warn "Keyboard-interactive login is on (another way to type a password)."
+  fi
+  if [[ "$(setting permitrootlogin)" == "no" ]]; then
+    ok "root cannot log in over SSH."
+  else
+    bad "root may log in over SSH. See step 3."
+  fi
   local users
-  users="$(awk '$1=="allowusers" {$1=""; print}' <<<"$cfg" | xargs)"
-  [[ -n "$users" ]] && ok "Only these users may log in: $users" \
-                    || warn "Any user may log in (no AllowUsers)."
+  users="$(setting allowusers)"
+  if [[ -n "$users" ]]; then
+    ok "Only these users may log in: $users"
+  else
+    warn "Any user may log in (no AllowUsers)."
+  fi
 
   local who="${SUDO_USER:-}" keys="" n=0
   [[ -n "$who" ]] && keys="$(getent passwd "$who" | cut -d: -f6)/.ssh/authorized_keys"
@@ -73,8 +85,11 @@ check_firewall() {
   st="$(ufw status verbose 2>/dev/null || true)"
   if grep -q '^Status: active' <<<"$st"; then
     ok "ufw is active."
-    grep -q 'deny (incoming)' <<<"$st" && ok "Incoming: denied by default." \
-                                       || bad "Incoming is NOT denied by default."
+    if grep -q 'deny (incoming)' <<<"$st"; then
+      ok "Incoming: denied by default."
+    else
+      bad "Incoming is NOT denied by default."
+    fi
     if grep -qE 'ALLOW IN +Anywhere' <<<"$st"; then
       warn "Some rule allows traffic from Anywhere. Is that on purpose?"
     fi
@@ -100,7 +115,7 @@ check_listening() {
     ok "Nothing listens on all interfaces."
   else
     info "Listening on all interfaces (the firewall decides who gets in):"
-    sed 's/^/      /' <<<"$open"
+    printf '      %s\n' "${open//$'\n'/$'\n'      }"
   fi
 }
 
