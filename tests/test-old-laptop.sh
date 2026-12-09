@@ -64,7 +64,15 @@ out="$(TMPDIR="$tmp" PATH="$fake:$PATH" MEASURE_SECONDS=0 "$script" --measure /d
 (( rc == 0 )) && grep -q 'cycles in 0 s: 6' <<<"$out" && grep -q 'per day' <<<"$out" && pass "--measure counts the difference" || fail "--measure counts the difference"
 if "$script" --measure >/dev/null 2>&1; then fail "--measure needs a disk"; else pass "--measure needs a disk"; fi
 
-# 9. Unknown options fail.
+# 9. An empty card reader (size 0) is skipped; a real disk is listed.
+sys="$tmp/sys"; mkdir -p "$sys/sda/queue" "$sys/sdb/queue"
+echo 1 > "$sys/sda/queue/rotational"; echo 625142448 > "$sys/sda/size"
+echo 1 > "$sys/sdb/queue/rotational"; echo 0 > "$sys/sdb/size"
+out="$(SYS_BLOCK="$sys" "$script" --check 2>&1)"
+grep -q '/dev/sda: spinning disk' <<<"$out" && ! grep -q '/dev/sdb' <<<"$out" \
+  && pass "skips an empty card reader" || fail "skips an empty card reader"
+
+# 10. Unknown options fail.
 if "$script" --nope >/dev/null 2>&1; then fail "unknown option fails"; else pass "unknown option fails"; fi
 
 echo

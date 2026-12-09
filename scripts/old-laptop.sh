@@ -21,6 +21,8 @@ set -euo pipefail
 
 # ROOT lets the tests write into a temporary folder instead of /etc.
 ROOT="${ROOT:-}"
+# SYS_BLOCK lets the tests fake the list of disks.
+SYS_BLOCK="${SYS_BLOCK:-/sys/block}"
 TODAY="$(date +%Y%m%d)"
 
 ok()   { printf '  \342\234\205 %s\n' "$*"; }   # ✅
@@ -106,10 +108,12 @@ check_lid() {
 check_disks() {
   title "Disks"
   local dev name rot
-  for dev in /sys/block/*; do
+  for dev in "$SYS_BLOCK"/*; do
     name="$(basename "$dev")"
     [[ "$name" =~ ^(loop|ram|zram|sr|dm-|md) ]] && continue
     [[ -r "$dev/queue/rotational" ]] || continue
+    # Size 0 = nothing inside (e.g. an empty SD card reader): not a disk to check.
+    [[ "$(cat "$dev/size" 2>/dev/null || echo 0)" == "0" ]] && continue
     rot="$(cat "$dev/queue/rotational")"
     if [[ "$rot" == "1" ]]; then
       info "/dev/$name: spinning disk (HDD)"
